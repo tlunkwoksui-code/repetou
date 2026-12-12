@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#12301a" />
+  <link rel="icon" href="./favicon.svg" />
+  <title>Répétou</title>
+  <script type="module" crossorigin src="/Program Files/Git/repetou/assets/index-DYcIyUxX.js"></script>
+  <link rel="stylesheet" crossorigin href="/Program Files/Git/repetou/assets/index-CFhAMx_n.css">
+</head>
+<body>
+  <!-- La scène 3D, en fond, sur tout l'écran -->
+  <canvas id="scene3d"></canvas>
+
+  <!-- Écran de réveil : un toucher est obligatoire pour activer le son et demander le micro -->
+  <div id="ecran-reveil">
+    <h1>Répétou</h1>
+    <div class="zzz">Z<span>z</span><span>z</span></div>
+    <button id="btn-reveil" class="gros-bouton">Touche pour réveiller Répétou</button>
+    <p id="msg-reveil" class="message"></p>
+  </div>
+
+  <!-- Interface : une barre en haut, comme sur une page web (rien sous Répétou) -->
+  <main id="appli" hidden>
+    <header class="barre">
+      <div class="marque">
+        <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3c3.9 0 7 3.1 7 7 0 1.6-.6 3.1-1.5 4.3L21 21l-6.2-2.4A7 7 0 0 1 7 10c0-3.9 3.1-7 7-7Zm-1 5.2a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6ZM3 11.5 7.2 9 7 13.6Z"/></svg>
+        <span class="nom">Répétou</span>
+        <span class="signature">TLKS@2026</span>
+        <span id="etat" class="pastille ecoute"><i></i><span id="etat-texte">À l'écoute</span></span>
+      </div>
+      <div class="actions">
+        <button id="btn-micro" class="btn bascule" aria-pressed="true" title="Couper / remettre le micro">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="micro-on" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1a7 7 0 0 0 6-6.9h-2Z"/><path class="micro-off" d="M4.3 3 3 4.3l5 5V12a4 4 0 0 0 5.9 3.5l1.5 1.5A6 6 0 0 1 6 12H4a8 8 0 0 0 7 7.9V22h2v-2.1a8 8 0 0 0 3.8-1.5l2.9 2.9 1.3-1.3ZM16 12V6a4 4 0 0 0-7.7-1.5L16 12.2Z"/></svg>
+          <span id="lib-micro">Activé</span>
+        </button>
+        <button id="btn-reglages" class="btn icone" title="Réglages" aria-label="Réglages">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3h-4l-.4 2.7a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.8 1.7 1L11 21h4l.4-2.7c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5ZM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <nav class="outils">
+      <!-- Bouton de secours pour les pièces bruyantes : on maintient appuyé (ou barre Espace) -->
+      <button id="btn-parler" class="btn primaire" title="Maintenir appuyé pour parler (ou barre Espace)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1a7 7 0 0 0 6-6.9h-2Z"/></svg>
+        Parler
+      </button>
+      <button id="btn-rejouer" class="btn" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7Z"/></svg>
+        Rejouer
+      </button>
+      <button id="btn-telecharger" class="btn" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3h2v9.2l3.3-3.3 1.4 1.4L12 16l-5.7-5.7 1.4-1.4 3.3 3.3V3ZM5 18h14v2H5z"/></svg>
+        Télécharger
+      </button>
+    </nav>
+
+    <!-- Vumètre : la barre bouge avec ta voix, le trait rouge est le seuil -->
+    <div id="vumetre" title="Niveau du micro">
+      <div id="vumetre-niveau"></div>
+      <div id="vumetre-seuil"></div>
+    </div>
+
+    <!-- Réglages (masqués par défaut) -->
+    <section id="reglages" class="carte" hidden>
+      <h2>Réglages</h2>
+      <label class="curseur">
+        <span>Sensibilité du micro : <b id="val-sensibilite">50</b></span>
+        <input id="curseur-sensibilite" type="range" min="0" max="100" step="1" value="50" />
+      </label>
+      <button id="btn-debug" class="btn petit">Afficher le debug</button>
+    </section>
+
+    <!-- Panneau de debug (masqué par défaut) -->
+    <section id="debug" class="carte" hidden>
+      <dl>
+        <dt>Niveau micro</dt><dd id="dbg-niveau">–</dd>
+        <dt>Seuil</dt><dd id="dbg-seuil">–</dd>
+        <dt>État</dt><dd id="dbg-etat">–</dd>
+        <dt>Durée enregistrée</dt><dd id="dbg-duree">–</dd>
+        <dt>Traitement</dt><dd id="dbg-traitement">–</dd>
+        <dt>Fréquence audio</dt><dd id="dbg-frequence">–</dd>
+        <dt>Réécoute</dt><dd id="dbg-reprise">–</dd>
+        <dt>Images/s</dt><dd id="dbg-ips">–</dd>
+        <dt>Expressions</dt><dd id="dbg-reco">–</dd>
+        <dt>Reconnaissance</dt><dd id="dbg-nom">–</dd>
+      </dl>
+    </section>
+  </main>
+
+</body>
+</html>
